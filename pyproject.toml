@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tcc-hate-speech"
+version = "1.0.0"
+description = "Detecção e classificação multi-label de discurso de ódio em português brasileiro com BERTimbau e SHAP"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Rafael Alexsander Colaço" }]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2,<3.0",
+    "transformers>=4.40,<5.0",
+    "tokenizers>=0.15",
+    "pandas>=2.0",
+    "numpy>=1.24,<2.3",
+    "scikit-learn>=1.3",
+    "iterative-stratification>=0.1.9",
+    "shap>=0.45",
+    "matplotlib>=3.7",
+    "gradio>=4.44",
+]
+
+[project.optional-dependencies]
+smote = ["imbalanced-learn>=0.12"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools]
+packages = ["hatespeech"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["artifacts", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hatespeech"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

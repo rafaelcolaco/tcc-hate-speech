@@ -1,0 +1,17 @@
+# Ambiente e caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.claude/
+
+# Partições (regeráveis com python -m hatespeech.data). O corpus data/ToLD-BR.csv é versionado
+data/splits/
+
+# Resultados e pesos: gerados pelos scripts, não versionados (os pesos acompanham uma Release)
+artifacts/
+output/
+*.pt
+*.npy
