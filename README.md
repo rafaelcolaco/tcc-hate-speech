@@ -22,7 +22,7 @@ NVIDIA. O experimento foi executado numa RTX 3060 de 12 GB.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu126   # build com CUDA
+pip install torch --index-url https://download.pytorch.org/whl/cu130   # build com CUDA (ou cu126, conforme o driver)
 pip install -e .
 python -c "import torch; print(torch.cuda.is_available())"
 ```
@@ -30,9 +30,10 @@ python -c "import torch; print(torch.cuda.is_available())"
 `pip install -e ".[dev]"` acrescenta pytest e ruff; `pip install -e ".[smote]"`
 instala o imbalanced-learn, usado apenas pela opção `--smote` dos baselines.
 
-O corpus é baixado automaticamente na primeira execução, do repositório
-`joaoaleite/ToLD-Br`. O endereço citado no artigo original (`JAugusto97/ToLD-Br`)
-não existe mais.
+O corpus já acompanha o repositório em `data/ToLD-BR.csv`. Caso o arquivo seja
+removido, ele é baixado automaticamente na primeira execução do repositório
+`joaoaleite/ToLD-Br` (o endereço citado no artigo original, `JAugusto97/ToLD-Br`,
+não existe mais).
 
 ## Reprodução
 
@@ -98,6 +99,7 @@ app.py             protótipo Gradio
 scripts/           run_all.sh e ablacao.sh
 tests/             testes unitários e de regressão dos relatórios
 data/ToLD-BR.csv   corpus ToLD-BR (cópia da versão publicada pelos autores)
+data/README.md     licença CC BY-SA 4.0, atribuição e SHA-256 do corpus
 artifacts/         gerado pelos scripts, não versionado (reports/, figuras/, model/, runs/)
 ```
 
@@ -110,8 +112,8 @@ artifacts/         gerado pelos scripts, não versionado (reports/, figuras/, mo
 - **Resultados.** `artifacts/` não é versionado. As tabelas, as probabilidades e as
   figuras são regeradas por `scripts/run_all.sh` e `scripts/ablacao.sh` (as
   figuras, por `python -m hatespeech.figures`).
-- **Pesos.** O checkpoint principal (semente 42, cerca de 417 MB; pacote
-  compactado de 386 MB) excede o limite de 100 MiB do GitHub por arquivo e não
+- **Pesos.** O checkpoint principal (semente 42, cerca de 417 MiB / 437 MB; pacote
+  compactado de 386 MiB / 404 MB) excede o limite de 100 MiB do GitHub por arquivo e não
   está no histórico. Ele está disponível na Release
   [v1.0.0](https://github.com/rafaelcolaco/tcc-hate-speech/releases/tag/v1.0.0)
   deste repositório (`bertimbau-multi-label-seed42.tar.gz` e arquivo `.sha256`)
@@ -174,10 +176,11 @@ calibrado por categoria no conjunto de validação, maximizando o F1, e fica sal
 junto do checkpoint. O histórico de treinamento registra o F1-macro com limiar
 fixo e com limiar calibrado.
 
-**AUC-PR como métrica de ranqueamento.** Para racismo, o TF-IDF + LogReg
-alcança AUC-ROC de 0,871 com F1 de 0,25 e AUC-PR de 0,28. Com 0,7 % de
-positivos, a AUC-ROC é dominada pelos verdadeiros negativos. As duas são
-calculadas, mas a AUC-PR é a métrica de ranqueamento reportada como principal.
+**Average Precision (AP) como métrica de ranqueamento.** Para racismo, o
+TF-IDF + LogReg alcança AUC-ROC de 0,871 com F1 de 0,25 e AP de 0,28. Com 0,7 %
+de positivos, a AUC-ROC é dominada pelos verdadeiros negativos. As duas são
+calculadas, mas a AP (`average_precision_score`, referida nos relatórios como
+`pr_auc` / AUC-PR) é a métrica de ranqueamento reportada como principal.
 
 **Intervalos de confiança.** Todo F1 por categoria vem acompanhado de um
 intervalo de 95 % por bootstrap (1.000 reamostragens). Nos baselines, o
@@ -189,18 +192,26 @@ Partição principal (`test_hash` bb51364da9b1): limiar >= 1, `split_seed` 42,
 16.499 / 2.062 / 2.063 instâncias. Todas as linhas foram avaliadas no mesmo
 conjunto de teste.
 
-| Modelo | F1-macro | F1-micro | AUC-ROC macro | AUC-PR macro | Hamming loss |
+| Modelo | F1-macro | F1-micro | AUC-ROC macro | AP macro | Hamming loss |
 |---|---:|---:|---:|---:|---:|
 | BiLSTM | 0,4178 | 0,6288 | 0,8054 | 0,4044 | 0,0803 |
 | TF-IDF + LogReg | 0,4656 | 0,6481 | 0,8648 | 0,4804 | 0,0766 |
 | TF-IDF + SVM | 0,4952 | 0,6444 | 0,8590 | 0,4708 | 0,0723 |
 | BERTimbau, semente 42 (`artifacts/model/`) | 0,5403 | 0,6844 | 0,8759 | 0,5480 | 0,0746 |
-| BERTimbau, média de 3 sementes | 0,556 ± 0,016 | 0,689 | 0,890 | 0,568 | 0,073 |
+| BERTimbau, semente 7 | 0,5731 | 0,6920 | 0,9092 | 0,5901 | 0,0694 |
+| BERTimbau, semente 2024 | 0,5544 | 0,6902 | 0,8846 | 0,5656 | 0,0737 |
+| BERTimbau, média de 3 sementes | 0,556 ± 0,016 | 0,6889 | 0,8899 | 0,5679 | 0,0725 |
 | **Ensemble das 3 sementes** | **0,5636** | 0,6942 | 0,9076 | 0,5812 | 0,0699 |
 
-Bootstrap pareado contra o TF-IDF + SVM (2.000 reamostragens): o checkpoint
-individual fica +0,045 acima, IC 95 % [-0,014; +0,106], p = 0,063; o ensemble,
-+0,068, IC [+0,011; +0,128], p = 0,008.
+Bootstrap pareado contra o TF-IDF + SVM (2.000 reamostragens, sem correção
+para comparações múltiplas): a semente 42 fica +0,0451 acima (IC 95 %
+[-0,0141; +0,1057], fração *bootstrap* ≤ 0 = 0,0625; 0,063 no TCC), a semente 7
+alcança +0,0778 (IC [+0,0153; +0,1414], 0,0045), a semente 2024 obtém +0,0592
+(IC [+0,0020; +0,1161], 0,0190) e o ensemble — análise exploratória definida
+após a observação da variância entre sementes — atinge +0,0684 (IC [+0,0106;
++0,1282], 0,0080). Sob o limiar ajustado de 0,0125 (0,05 / 4), mantêm-se o
+ensemble e a semente 7. O protótipo e as avaliações SHAP/fidelidade usam o
+checkpoint principal da semente 42 por latência de inferência.
 
 F1 por categoria do checkpoint principal, com IC 95 %: obscenidade 0,722
 [0,698; 0,745], insulto 0,680 [0,645; 0,712], LGBTfobia 0,578 [0,442; 0,696],
@@ -233,8 +244,10 @@ Benevenuto (2025) apontam como não garantida em métodos pós-hoc.
 ## Limitações
 
 - Racismo e xenofobia têm suporte insuficiente para conclusões fortes em
-  qualquer limiar de concordância; xenofobia, em particular, não foi aprendida
-  de forma útil por nenhuma configuração.
+  qualquer limiar de concordância; xenofobia, em particular, não atingiu
+  desempenho útil em nenhuma configuração na partição principal (`bb51364da9b1`,
+  F1 < 0,27 e AP < 0,17; a ablação com limiar >= 2, em partição própria com
+  4 positivos no teste, registra F1 de 0,333 sem estabilidade estatística).
 - O corpus é de tweets de 2019 e 2020. Gírias e eufemismos de discurso de ódio
   mudam rápido, e o desempenho em texto atual tende a ser inferior ao medido.
 - O SHAP atribui importância a tokens, não a intenções. Um destaque sobre um
@@ -264,12 +277,11 @@ Gradio 6.17.3; CachyOS (Arch Linux) com RTX 3060 de 12 GB.
 
 ## Referências
 
-Carvalho, Gonçalo Oliveira e Silva (2026) e Salles, Vargas e Benevenuto (2025),
-citados acima, constam da lista bibliográfica do TCC.
-
+- CARVALHO, I.; GONÇALO OLIVEIRA, H.; SILVA, C. Unsupervised evaluation of explanations for hate speech classification in Portuguese. In: PROPOR 2026, Salvador. Proceedings [...]. Stroudsburg: ACL, 2026. v. 1, p. 780-789.
 - DEYOUNG, J. et al. ERASER: a benchmark to evaluate rationalized NLP models. ACL, 2020.
 - LEITE, J. A. et al. Toxic language detection in social media for Brazilian Portuguese: new dataset and multilingual analysis. AACL-IJCNLP, 2020.
 - LUNDBERG, S. M.; LEE, S.-I. A unified approach to interpreting model predictions. NeurIPS, 2017.
+- SALLES, I.; VARGAS, F.; BENEVENUTO, F. HateBRXplain: a benchmark dataset with human-annotated rationales for explainable hate speech detection in Brazilian Portuguese. In: COLING 2025, Abu Dhabi. Proceedings [...]. Stroudsburg: ACL, 2025. p. 6659-6669.
 - SECHIDIS, K.; TSOUMAKAS, G.; VLAHAVAS, I. On the stratification of multi-label data. ECML PKDD, 2011.
 - SOUZA, F.; NOGUEIRA, R.; LOTUFO, R. BERTimbau: pretrained BERT models for Brazilian Portuguese. BRACIS, 2020.
 
@@ -278,4 +290,4 @@ citados acima, constam da lista bibliográfica do TCC.
 O código está sob a licença MIT (`LICENSE`). O corpus ToLD-BR, em `data/`, tem
 licença própria (CC BY-SA 4.0) e deve ser citado como Leite et al. (2020); a
 licença MIT não se aplica a ele (ver `data/README.md`). Os pesos do modelo
-(cerca de 417 MB) ficam fora do histórico do git e acompanham uma Release.
+(cerca de 417 MiB / 437 MB) ficam fora do histórico do git e acompanham uma Release.

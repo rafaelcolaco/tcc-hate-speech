@@ -15,9 +15,9 @@ import logging
 import matplotlib
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
 import numpy as np
 import pandas as pd
+from matplotlib.ticker import FuncFormatter
 
 from hatespeech.config import FIGURE_DIR, MAIN_RUN_NAME, REPORT_DIR, setup_logging
 
@@ -356,9 +356,18 @@ def plot_use_case_diagram() -> None:
     )
     ax.add_patch(head)
     ax.plot([actor_x, actor_x], [actor_y + 0.36, actor_y - 0.22], color="#1e293b", lw=1.8, zorder=4)
-    ax.plot([actor_x - 0.35, actor_x + 0.35], [actor_y + 0.18, actor_y + 0.18], color="#1e293b", lw=1.8, zorder=4)
-    ax.plot([actor_x, actor_x - 0.28], [actor_y - 0.22, actor_y - 0.68], color="#1e293b", lw=1.8, zorder=4)
-    ax.plot([actor_x, actor_x + 0.28], [actor_y - 0.22, actor_y - 0.68], color="#1e293b", lw=1.8, zorder=4)
+    ax.plot(
+        [actor_x - 0.35, actor_x + 0.35], [actor_y + 0.18, actor_y + 0.18],
+        color="#1e293b", lw=1.8, zorder=4,
+    )
+    ax.plot(
+        [actor_x, actor_x - 0.28], [actor_y - 0.22, actor_y - 0.68],
+        color="#1e293b", lw=1.8, zorder=4,
+    )
+    ax.plot(
+        [actor_x, actor_x + 0.28], [actor_y - 0.22, actor_y - 0.68],
+        color="#1e293b", lw=1.8, zorder=4,
+    )
     ax.text(
         actor_x,
         actor_y - 1.04,
@@ -491,8 +500,10 @@ def plot_architecture_pipeline() -> None:
     ax.set_ylim(0, 5.6)
     ax.axis("off")
 
-    def draw_stage(x: float, y: float, w: float, h: float, title: str, body: str,
-                   bg: str = "#f8fafc", edge: str = "#334155", title_color: str = "#0f172a") -> None:
+    def draw_stage(
+        x: float, y: float, w: float, h: float, title: str, body: str,
+        bg: str = "#f8fafc", edge: str = "#334155", title_color: str = "#0f172a",
+    ) -> None:
         box = mpatches.FancyBboxPatch(
             (x, y),
             w,
@@ -515,7 +526,10 @@ def plot_architecture_pipeline() -> None:
             color=title_color,
             zorder=3,
         )
-        ax.plot([x + 0.14, x + w - 0.14], [y + h - 0.50, y + h - 0.50], color=edge, lw=0.7, alpha=0.5, zorder=3)
+        ax.plot(
+            [x + 0.14, x + w - 0.14], [y + h - 0.50, y + h - 0.50],
+            color=edge, lw=0.7, alpha=0.5, zorder=3,
+        )
         ax.text(
             x + w / 2,
             y + (h - 0.52) / 2,
@@ -528,7 +542,9 @@ def plot_architecture_pipeline() -> None:
             zorder=3,
         )
 
-    def arrow(x1: float, y1: float, x2: float, y2: float, label: str = "", dashed: bool = False) -> None:
+    def arrow(
+        x1: float, y1: float, x2: float, y2: float, label: str = "", dashed: bool = False,
+    ) -> None:
         style = (0, (4, 3)) if dashed else "-"
         ax.annotate(
             "",
@@ -539,31 +555,38 @@ def plot_architecture_pipeline() -> None:
         )
         if label:
             mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-            ax.text(mx, my + 0.15, label, ha="center", va="bottom", fontsize=7.2, color="#334155", zorder=5)
+            ax.text(
+                mx, my + 0.15, label, ha="center", va="bottom",
+                fontsize=7.2, color="#334155", zorder=5,
+            )
 
     # Linha superior: Fluxo direto de inferência (classificação imediata)
     draw_stage(
         0.25, 3.25, 2.55, 1.90,
         "1. Entrada e Normalização",
-        "Texto livre em português\nRemoção de URLs, @menções\ne marcador RT; preservação\nde caixa, acentos e $\\it{emojis}$",
+        "Texto livre em português\nRemoção de URLs, @menções\n"
+        "e marcador RT; preservação\nde caixa, acentos e $\\it{emojis}$",
         bg="#f8fafc", edge="#475569",
     )
     draw_stage(
         3.25, 3.25, 2.55, 1.90,
         "2. Tokenização",
-        "Tokenizador WordPiece\ndo BERTimbau-$\\it{base}$\nTruncamento em 128 $\\it{tokens}$\ne máscara de atenção",
+        "Tokenizador WordPiece\ndo BERTimbau-$\\it{base}$\n"
+        "Truncamento em 128 $\\it{tokens}$\ne máscara de atenção",
         bg="#f8fafc", edge="#475569",
     )
     draw_stage(
         6.25, 3.25, 2.75, 1.90,
         "3. Codificação e Sigmoides",
-        "BERTimbau-$\\it{base}$ (12 camadas)\nVetor [CLS] + camada linear\n6 saídas independentes ($\\sigma$)\n($\\it{checkpoint}$ semente 42)",
+        "BERTimbau-$\\it{base}$ (12 camadas)\nVetor [CLS] + camada linear\n"
+        "6 saídas independentes ($\\sigma$)\n($\\it{checkpoint}$ semente 42)",
         bg="#e0f2fe", edge="#0369a1", title_color="#0c4a6e",
     )
     draw_stage(
         9.45, 3.25, 2.30, 1.90,
         "4. Decisão Calibrada",
-        "Confronto de cada saída\ncom o limiar calibrado\npor categoria na validação\n(6 probabilidades e rótulos)",
+        "Confronto de cada saída\ncom o limiar calibrado\n"
+        "por categoria na validação\n(6 probabilidades e rótulos)",
         bg="#e0f2fe", edge="#0369a1", title_color="#0c4a6e",
     )
 
@@ -618,7 +641,10 @@ def plot_architecture_pipeline() -> None:
         arrowprops=dict(arrowstyle="->", color="#15803d", lw=1.4),
         zorder=4,
     )
-    ax.text(10.32, 2.82, "Probabilidades\ne categorias", ha="left", va="center", fontsize=7.2, color="#14532d", zorder=5)
+    ax.text(
+        10.32, 2.82, "Probabilidades\ne categorias", ha="left", va="center",
+        fontsize=7.2, color="#14532d", zorder=5,
+    )
 
     # Do módulo SHAP (5) para a interface Gradio (6)
     arrow(5.23, 1.42, 6.77, 1.42, label="Valores SHAP\npor palavra")

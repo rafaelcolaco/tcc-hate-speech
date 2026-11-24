@@ -29,7 +29,7 @@ existir: `sudo pacman -S nvidia-open-dkms nvidia-utils` e reinicie.
 python -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cu126
+pip install torch --index-url https://download.pytorch.org/whl/cu130
 pip install -e ".[dev]"
 ```
 
@@ -41,7 +41,7 @@ que ele está rodando em CPU:
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-A saída esperada é algo como `2.13.0+cu126 True NVIDIA GeForce RTX 3060`. Se
+A saída esperada é algo como `2.13.0+cu130 True NVIDIA GeForce RTX 3060`. Se
 aparecer `False`, desinstale (`pip uninstall -y torch`) e reinstale pelo índice
 CUDA acima.
 
@@ -104,7 +104,7 @@ Executa TF-IDF + SVM, TF-IDF + regressão logística e BiLSTM. Os dois primeiros
 rodam em CPU e são a parte demorada; a BiLSTM usa a GPU e leva poucos minutos.
 Valores de referência na partição principal:
 
-| Modelo | F1-macro | F1-micro | AUC-PR macro |
+| Modelo | F1-macro | F1-micro | AP macro |
 |---|---:|---:|---:|
 | BiLSTM | 0,4178 | 0,6288 | 0,4044 |
 | TF-IDF + LogReg | 0,4656 | 0,6481 | 0,4804 |
@@ -137,7 +137,7 @@ pos_weight por categoria: LGBTfobia=50.0, Obscenidade=2.2, Insulto=3.8, Racismo=
 
 Os pesos em 50 são os que bateram no teto (`--pos-weight-cap`). A cada época o
 script imprime um registro com a perda de treinamento, o F1-macro de validação
-com limiar 0,5 e com limiar calibrado, e a AUC-PR de validação. O melhor
+com limiar 0,5 e com limiar calibrado, e a AP (AUC-PR) de validação. O melhor
 checkpoint segundo o F1-macro calibrado é salvo automaticamente, e o
 treinamento para se duas épocas seguidas não melhorarem.
 
@@ -295,7 +295,7 @@ retreine a execução.
 |---|---|
 | `distribuicao_corpus.csv` | contagem de positivos por categoria e limiar de concordância |
 | `historico_<run>.csv` | perda e F1 de validação por época |
-| `<run>_por_categoria.csv` | precisão, recall, F1, AUC-ROC e AUC-PR por categoria no teste |
+| `<run>_por_categoria.csv` | precisão, recall, F1, AUC-ROC e AP (`pr_auc`) por categoria no teste |
 | `<run>_ic_bootstrap.csv` | F1 por categoria com intervalo de confiança de 95 % |
 | `<run>_agregado.json` | métricas agregadas, `test_hash`, semente e melhor época |
 | `comparacao_modelos.csv` | todas as execuções lado a lado |
